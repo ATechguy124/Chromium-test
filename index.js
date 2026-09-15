@@ -4,20 +4,24 @@ import puppeteer from 'puppeteer-core';
   try {
     const browser = await puppeteer.launch({
       executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome',
-      headless: false, // Disables headless mode to render full visual UI
+      headless: false,
       args: [
         '--no-sandbox',
         '--disable-setuid-sandbox',
+        '--enable-webgl',
+        '--ignore-gpu-blocklist',
+        '--use-gl=angle',
+        '--use-angle=swiftshader',
         '--start-maximized'
       ],
     });
 
     const page = await browser.newPage();
-    await page.goto('https://google.com');
+    // Navigate to a WebGL test page to verify support
+    await page.goto('https://webglreport.com/');
 
-    console.log('Desktop session running. Access via noVNC in your browser.');
+    console.log('Desktop session running with WebGL enabled.');
     
-    // Keep session active for 15 minutes
     await new Promise(resolve => setTimeout(resolve, 15 * 60 * 1000));
     await browser.close();
   } catch (err) {
