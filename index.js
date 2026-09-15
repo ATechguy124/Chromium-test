@@ -1,25 +1,23 @@
 import puppeteer from 'puppeteer-core';
-import fs from 'fs';
 
 (async () => {
   try {
-    fs.mkdirSync('screenshots', { recursive: true });
-
     const browser = await puppeteer.launch({
       executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome',
+      headless: false, // Disables headless mode to render full visual UI
       args: [
         '--no-sandbox',
         '--disable-setuid-sandbox',
-        '--headless=new',
-        '--remote-debugging-port=9222',
-        '--remote-debugging-address=0.0.0.0',
-        '--remote-allow-origins=*'
+        '--start-maximized'
       ],
     });
 
-    console.log('Chromium running with Remote Debugging on port 9222...');
+    const page = await browser.newPage();
+    await page.goto('https://google.com');
+
+    console.log('Desktop session running. Access via noVNC in your browser.');
     
-    // Keeps the process open for 15 minutes before exiting
+    // Keep session active for 15 minutes
     await new Promise(resolve => setTimeout(resolve, 15 * 60 * 1000));
     await browser.close();
   } catch (err) {
