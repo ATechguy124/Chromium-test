@@ -1,23 +1,20 @@
 import puppeteer from 'puppeteer-core';
-import fs from 'fs';
 
 (async () => {
-  try {
-    fs.mkdirSync('screenshots', { recursive: true });
+  const browser = await puppeteer.launch({
+    executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome',
+    args: [
+      '--no-sandbox',
+      '--disable-setuid-sandbox',
+      '--headless=new',
+      '--remote-debugging-port=9222',
+      '--remote-debugging-address=0.0.0.0'
+    ],
+  });
 
-    const browser = await puppeteer.launch({
-      executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome',
-      args: ['--no-sandbox', '--disable-setuid-sandbox', '--headless=new'],
-    });
-
-    const page = await browser.newPage();
-    await page.goto('https://youtube.com');
-    await page.screenshot({ path: 'screenshots/example.png' });
-
-    await browser.close();
-    console.log('Execution finished successfully!');
-  } catch (err) {
-    console.error('Execution error details:', err);
-    process.exit(1);
-  }
+  console.log('Chromium running with Remote Debugging on port 9222...');
+  
+  // Keep process open for 15 minutes before closing
+  await new Promise(resolve => setTimeout(resolve, 15 * 60 * 1000));
+  await browser.close();
 })();
