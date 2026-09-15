@@ -11,7 +11,7 @@ import fs from 'fs';
     });
 
     const page = await browser.newPage();
-    await page.goto('https://wikipedia.com');
+    await page.goto('https://youtube.com');
     await page.screenshot({ path: 'screenshots/example.png' });
 
     await browser.close();
