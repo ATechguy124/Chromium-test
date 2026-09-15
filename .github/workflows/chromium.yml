@@ -18,7 +18,7 @@ jobs:
           node-version: '20'
 
       - name: Install Chromium
-        uses: browser-actions/setup-chrome@v1
+        uses: browser-actions/setup-chrome@v2
         with:
           install-dependencies: true
 
