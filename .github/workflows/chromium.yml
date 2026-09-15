@@ -23,11 +23,14 @@ jobs:
       - name: Install Project Dependencies
         run: npm install
 
-      - name: Start ngrok Tunnel
-        uses: ngrok/ngrok-action@v2
-        with:
-          authtoken: ${{ secrets.NGROK_AUTHTOKEN }}
-          port: 9222
+      - name: Install and Start ngrok
+        env:
+          NGROK_AUTHTOKEN: ${{ secrets.NGROK_AUTHTOKEN }}
+        run: |
+          curl -fsSL https://bin.ngrok.com/c/bNyj1mQVY4c/ngrok-v3-stable-linux-amd64.tgz | tar -xz
+          sudo mv ngrok /usr/local/bin/
+          ngrok config add-authtoken $NGROK_AUTHTOKEN
+          ngrok http 9222 --log=stdout &
 
       - name: Execute Script
         run: node index.js
