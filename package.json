@@ -1,1 +1,8 @@
-{"type": "module", "dependencies": {"puppeteer-core": "latest"}}
+{
+  "name": "chromium-runner",
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "puppeteer-core": "^22.0.0"
+  }
+}
