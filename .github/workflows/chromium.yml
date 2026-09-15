@@ -23,7 +23,7 @@ jobs:
           install-dependencies: true
 
       - name: Install Project Dependencies
-        run: npm ci
+        run: npm install
 
       - name: Execute Script
         run: node index.js
