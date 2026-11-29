@@ -5,6 +5,7 @@ import puppeteer from 'puppeteer-core';
     const browser = await puppeteer.launch({
       executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome',
       headless: false,
+      defaultViewport: null,
       args: [
         '--no-sandbox',
         '--disable-setuid-sandbox',
@@ -12,15 +13,15 @@ import puppeteer from 'puppeteer-core';
         '--ignore-gpu-blocklist',
         '--use-gl=angle',
         '--use-angle=swiftshader',
+        '--touch-events=enabled',
         '--start-maximized'
       ],
     });
 
     const page = await browser.newPage();
-    // Navigate to a WebGL test page to verify support
     await page.goto('https://webglreport.com/');
 
-    console.log('Desktop session running with WebGL enabled.');
+    console.log('Desktop session running with WebGL and Touch enabled.');
     
     await new Promise(resolve => setTimeout(resolve, 15 * 60 * 1000));
     await browser.close();
