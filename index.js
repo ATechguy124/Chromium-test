@@ -23,7 +23,7 @@ import puppeteer from 'puppeteer-core';
 
     console.log('Desktop session running with WebGL and Touch enabled.');
     
-    await new Promise(resolve => setTimeout(resolve, 15 * 60 * 1000));
+    await new Promise(resolve => setTimeout(resolve, 45 * 60 * 1000));
     await browser.close();
   } catch (err) {
     console.error('Execution error details:', err);
