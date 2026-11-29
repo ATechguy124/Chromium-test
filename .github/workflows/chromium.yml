@@ -15,10 +15,10 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Install Virtual Desktop, Mesa & noVNC
+      - name: Install Virtual Desktop, Mesa, Keyboard & noVNC
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb fluxbox x11vnc novnc websockify libgl1-mesa-dri libgl1 libglx-mesa0 mesa-utils
+          sudo apt-get install -y xvfb fluxbox x11vnc novnc websockify libgl1-mesa-dri libgl1 libglx-mesa0 mesa-utils onboard dbus-x11
 
       - name: Install Chromium
         uses: browser-actions/setup-chrome@v2
@@ -28,11 +28,12 @@ jobs:
       - name: Install Project Dependencies
         run: npm install
 
-      - name: Start Display & noVNC Servers
+      - name: Start Display, On-Screen Keyboard & noVNC
         run: |
           Xvfb :99 -screen 0 1280x720x24 &
           sleep 1
-          DISPLAY=:99 fluxbox &
+          DISPLAY=:99 fluxbox >/dev/null 2>&1 &
+          DISPLAY=:99 dbus-launch onboard &
           x11vnc -display :99 -forever -shared -nopw -rfbport 5900 -bg
           /usr/share/novnc/utils/novnc_proxy --vnc localhost:5900 --listen 6080 &
 
