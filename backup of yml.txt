@@ -1,0 +1,50 @@
+name: Interactive Desktop Session
+
+on:
+  workflow_dispatch:
+
+jobs:
+  desktop-session:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Virtual Desktop, Mesa, Keyboard & noVNC
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb fluxbox x11vnc novnc websockify libgl1-mesa-dri libgl1 libglx-mesa0 mesa-utils onboard dbus-x11
+
+      - name: Install Chromium
+        uses: browser-actions/setup-chrome@v2
+        with:
+          install-dependencies: true
+
+      - name: Install Project Dependencies
+        run: npm install
+
+      - name: Start Display, On-Screen Keyboard & noVNC
+        run: |
+          Xvfb :99 -screen 0 1280x720x24 &
+          sleep 1
+          DISPLAY=:99 fluxbox >/dev/null 2>&1 &
+          DISPLAY=:99 dbus-launch onboard &
+          x11vnc -display :99 -forever -shared -nopw -rfbport 5900 -bg
+          /usr/share/novnc/utils/novnc_proxy --vnc localhost:5900 --listen 6080 &
+
+      - name: Install and Start ngrok
+        env:
+          NGROK_AUTHTOKEN: ${{ secrets.NGROK_AUTHTOKEN }}
+        run: |
+          curl -fsSL https://bin.ngrok.com/c/bNyj1mQVY4c/ngrok-v3-stable-linux-amd64.tgz | tar -xz
+          sudo mv ngrok /usr/local/bin/
+          ngrok config add-authtoken $NGROK_AUTHTOKEN
+          ngrok http 6080 --log=stdout &
+
+      - name: Run GUI Script
+        run: DISPLAY=:99 node index.js
