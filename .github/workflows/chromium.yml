@@ -37,14 +37,11 @@ jobs:
           x11vnc -display :99 -forever -shared -nopw -rfbport 5900 -bg
           /usr/share/novnc/utils/novnc_proxy --vnc localhost:5900 --listen 6080 &
 
-      - name: Install and Start ngrok
-        env:
-          NGROK_AUTHTOKEN: ${{ secrets.NGROK_AUTHTOKEN }}
+      - name: Start Cloudflare Quick Tunnel
         run: |
-          curl -fsSL https://bin.ngrok.com/c/bNyj1mQVY4c/ngrok-v3-stable-linux-amd64.tgz | tar -xz
-          sudo mv ngrok /usr/local/bin/
-          ngrok config add-authtoken $NGROK_AUTHTOKEN
-          ngrok http 6080 --log=stdout &
+          curl -fsSL https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o cloudflared
+          chmod +x cloudflared
+          ./cloudflared tunnel --url http://localhost:6080 &
 
       - name: Run GUI Script
         run: DISPLAY=:99 node index.js
