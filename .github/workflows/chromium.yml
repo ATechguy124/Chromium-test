@@ -1,4 +1,4 @@
-name: Interactive Desktop Session
+name: Interactive Tor Browser Session
 
 on:
   workflow_dispatch:
@@ -6,27 +6,18 @@ on:
 jobs:
   desktop-session:
     runs-on: ubuntu-latest
+    timeout-minutes: 360
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-
-      - name: Install Virtual Desktop, Mesa, Keyboard & noVNC
+      - name: Install Virtual Desktop, Keyboard & noVNC
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb fluxbox x11vnc novnc websockify libgl1-mesa-dri libgl1 libglx-mesa0 mesa-utils onboard dbus-x11
+          sudo apt-get install -y xvfb fluxbox x11vnc novnc websockify onboard dbus-x11 xz-utils curl
 
-      - name: Install Chromium
-        uses: browser-actions/setup-chrome@v2
-        with:
-          install-dependencies: true
-
-      - name: Install Project Dependencies
-        run: npm install
+      - name: Download and Extract Tor Browser
+        run: |
+          TOR_URL=$(curl -s https://aus1.torproject.org/torbrowser/update_3/release/downloads.json | grep -o 'https://dist.torproject.org/torbrowser/[^"]*/tor-browser-linux-x86_64-[^"]*\.tar\.xz' | head -n 1)
+          curl -fsSL "$TOR_URL" -o tor-browser.tar.xz
+          tar -xf tor-browser.tar.xz
 
       - name: Start Display, On-Screen Keyboard & noVNC
         run: |
@@ -43,5 +34,9 @@ jobs:
           chmod +x cloudflared
           ./cloudflared tunnel --url http://localhost:6080 &
 
-      - name: Run GUI Script
-        run: DISPLAY=:99 node index.js
+      - name: Launch Tor Browser
+        run: |
+          cd tor-browser
+          DISPLAY=:99 ./Browser/start-tor-browser --detach
+          echo "Tor Browser running on virtual desktop."
+          sleep 21000
